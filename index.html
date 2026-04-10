@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catàleg de Videojocs Interactiu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0bd117; /* Fallback */
+            --bg-color: #0d1117; /* Dark space background */
+            --card-bg: rgba(22, 27, 34, 0.7);
+            --card-border: rgba(56, 189, 248, 0.3);
+            --cyan: #38bdf8;
+            --purple: #c084fc;
+            --yellow: #fcd34d;
+            --green: #4ade80;
+            --red: #f87171;
+            --blue: #60a5fa;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(192, 132, 252, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Navbar & Header */
+        header {
+            background: rgba(13, 17, 23, 0.8);
+            border-bottom: 1px solid rgba(192, 132, 252, 0.3);
+            backdrop-filter: blur(15px);
+            padding: 1.5rem 5%;
+            position: sticky; top: 0; z-index: 50;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            margin: 0; font-size: 1.6rem; color: var(--yellow);
+            font-family: 'JetBrains Mono', monospace; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 1px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        h1 span { font-size: 2rem; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: white; border: none; padding: 12px 24px;
+            border-radius: 8px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(192, 132, 252, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(192, 132, 252, 0.6);
+        }
+
+        /* Container & Grid */
+        .container {
+            padding: 3rem 5%;
+            max-width: 1400px; margin: 0 auto;
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1; text-align: center;
+            padding: 4rem; color: var(--text-muted); font-size: 1.2rem;
+            background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.1);
+        }
+
+        /* Game Card */
+        .game-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 20px 20px 0 20px;
+            backdrop-filter: blur(10px); transition: all 0.3s ease;
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        .game-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px); box-shadow: 0 10px 30px rgba(56, 189, 248, 0.15);
+            border-color: var(--cyan);
+        }
+
+        .card-header {
+            margin-bottom: 12px; padding-bottom: 12px;
+            border-bottom: 1px dashed rgba(56, 189, 248, 0.3);
+            display: flex; justify-content: space-between; align-items: flex-start;
+        }
+
+        .game-title {
+            color: var(--yellow); font-weight: 800; font-size: 1.15rem; margin: 0; line-height: 1.3;
+        }
+        .game-year { color: var(--purple); font-weight: 600; font-size: 0.9rem; }
+
+        .btn-delete {
+            background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); color: var(--red);
+            border-radius: 5px; width: 32px; height: 32px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s; font-size: 1rem;
+        }
+        .btn-delete:hover { background: var(--red); color: white; border-color: var(--red); }
+
+        .info-grid {
+            display: flex; flex-direction: column; gap: 8px; flex-grow: 1;
+        }
+
+        .info-row { display: flex; font-size: 0.9rem; }
+        .info-label { color: var(--text-muted); width: 110px; font-weight: 500; display: flex; gap: 6px; }
+        .info-value { color: var(--text-main); font-weight: 600; flex: 1; }
+
+        .badge {
+            padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px;
+            text-transform: uppercase; cursor: pointer; transition: opacity 0.2s;
+        }
+        .badge:hover { opacity: 0.8; }
+        .status-disponible { background: rgba(74, 222, 128, 0.15); color: var(--green); border: 1px solid var(--green); }
+        .status-esgotat { background: rgba(248, 113, 113, 0.15); color: var(--red); border: 1px solid var(--red); }
+        .status-descatalogat { background: rgba(252, 211, 77, 0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+
+        .price-text {
+            color: var(--green); font-size: 1.1rem; font-family: 'JetBrains Mono', monospace; font-weight: 700;
+        }
+
+        .platforms-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+        .platform-tag {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15);
+            padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;
+        }
+
+        /* Card Actions Footer */
+        .card-actions {
+            margin-top: 15px; margin-bottom: 20px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+        }
+        .btn-action {
+            background: transparent; border: 1px solid rgba(96, 165, 250, 0.4);
+            color: var(--blue); padding: 8px; border-radius: 6px;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+            display: flex; justify-content: center; align-items: center; gap: 6px;
+        }
+        .btn-action:hover { background: rgba(96, 165, 250, 0.1); border-color: var(--blue); }
+
+        /* Modal Overlay & Containers */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 100;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            background: var(--bg-color); border: 1px solid var(--purple);
+            padding: 30px; border-radius: 16px; width: 90%; max-width: 500px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5), 0 0 20px rgba(192, 132, 252, 0.2);
+            transform: translateY(20px); transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+
+        .modal-header { font-size: 1.3rem; color: var(--yellow); margin-bottom: 20px; font-weight: 800; display: flex; justify-content: space-between; align-items: center;}
+        .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; padding: 0; }
+        .close-btn:hover { color: white; }
+
+        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { color: var(--cyan); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+        
+        .form-control {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            color: white; padding: 12px; border-radius: 8px; font-family: 'Inter', sans-serif;
+            outline: none; transition: border-color 0.2s; width: 100%;
+        }
+        .form-control:focus { border-color: var(--purple); background: rgba(192,132,252,0.05); }
+        
+        select.form-control option { background: var(--bg-color); }
+
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
+        .btn-cancel {
+            background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted);
+            padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s;
+        }
+        .btn-cancel:hover { background: rgba(255,255,255,0.05); border-color: white; color: white; }
+        
+        .btn-submit {
+            background: var(--purple); border: none; color: white; padding: 10px 20px; border-radius: 8px;
+            cursor: pointer; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.3); transition: all 0.2s;
+        }
+        .btn-submit:hover { background: #b062fb; box-shadow: 0 0 10px rgba(192,132,252,0.5); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><span>📦</span> Catàleg XQuery</h1>
+        <button class="btn-primary" onclick="openModal('modalAlta')">
+            <span>➕</span> Nou Videojoc
+        </button>
+    </header>
+
+    <div class="container">
+        <div class="catalog-grid" id="catalog-container">
+            <!-- Cards generades aquí -->
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="overlay">
+        
+        <!-- Modal Alta Videojoc -->
+        <div class="modal-content" id="modalAlta" style="display: none;">
+            <div class="modal-header">➕ Alta Videojoc <button class="close-btn" onclick="closeModals()">&times;</button></div>
+            <form id="formAlta" onsubmit="event.preventDefault(); submitAlta();">
+                <div class="form-group">
+                    <label>ID (ex: v05)</label>
+                    <input type="text" id="alta-id" class="form-control" required placeholder="Identificador únic">
+                </div>
+                <div class="form-group">
+                    <label>Títol</label>
+                    <input type="text" id="alta-titol" class="form-control" required placeholder="Nom del joc">
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Estudi Desenvolupador</label>
+                        <input type="text" id="alta-estudi" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Any Llançament</label>
+                        <input type="number" id="alta-any" class="form-control" required min="1970" max="2030">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Preu (€)</label>
+                        <input type="number" id="alta-preu" class="form-control" required min="0" step="0.01">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Estat</label>
+                        <select id="alta-estat" class="form-control" required>
+                            <option value="disponible">Disponible</option>
+                            <option value="esgotat">Esgotat</option>
+                            <option value="descatalogat">Descatalogat</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Plataforma Inicial</label>
+                    <input type="text" id="alta-plataforma" class="form-control" required placeholder="PC, PS5, Switch...">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModals()">Cancel·lar</button>
+                    <button type="submit" class="btn-submit">Guardar Joc</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal Modificar Preu -->
+        <div class="modal-content" id="modalPreu" style="display: none;">
+            <div class="modal-header">💶 Modificar Preu <button class="close-btn" onclick="closeModals()">&times;</button></div>
+            <form onsubmit="event.preventDefault(); submitPreu();">
+                <input type="hidden" id="edit-preu-id">
+                <div class="form-group">
+                    <label>Nou Preu (€)</label>
+                    <input type="number" id="nou-preu-val" class="form-control" required min="0" step="0.01">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModals()">Cancel·lar</button>
+                    <button type="submit" class="btn-submit">Actualitzar Preu</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal Afegir Plataforma -->
+        <div class="modal-content" id="modalPlataforma" style="display: none;">
+            <div class="modal-header">🕹️ Afegir Plataforma <button class="close-btn" onclick="closeModals()">&times;</button></div>
+            <form onsubmit="event.preventDefault(); submitPlataforma();">
+                <input type="hidden" id="add-plat-id">
+                <div class="form-group">
+                    <label>Nova Plataforma</label>
+                    <input type="text" id="nova-plat-val" class="form-control" required placeholder="Nova consola o PC">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModals()">Cancel·lar</button>
+                    <button type="submit" class="btn-submit">Afegir</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal Canviar Estat -->
+        <div class="modal-content" id="modalEstat" style="display: none;">
+            <div class="modal-header">📦 Canviar Estat <button class="close-btn" onclick="closeModals()">&times;</button></div>
+            <form onsubmit="event.preventDefault(); submitEstat();">
+                <input type="hidden" id="edit-estat-id">
+                <div class="form-group">
+                    <label>Nou Estat</label>
+                    <select id="nou-estat-val" class="form-control" required>
+                        <option value="disponible">Disponible</option>
+                        <option value="esgotat">Esgotat</option>
+                        <option value="descatalogat">Descatalogat</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModals()">Cancel·lar</button>
+                    <button type="submit" class="btn-submit">Actualitzar Estat</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- LOGICA JAVASCRIPT -->
+    <script>
+        // ESTAT GLOBAL (Simulant el que estaria a BaseX)
+        let catalog = [
+            { id: 'v01', estat: 'disponible', titol: 'The Legend of Zelda: Breath of the Wild', desenvolupador: 'Nintendo', preu: 59.99, any: 2017, plataformes: ['Nintendo Switch', 'Wii U'] },
+            { id: 'v02', estat: 'esgotat', titol: 'God of War', desenvolupador: 'Santa Monica Studio', preu: 49.99, any: 2018, plataformes: ['PlayStation 4', 'PC'] },
+            { id: 'v03', estat: 'disponible', titol: 'Cyberpunk 2077', desenvolupador: 'CD Projekt Red', preu: 29.99, any: 2020, plataformes: ['PC', 'PlayStation 5', 'Xbox Series X'] }
+        ];
+
+        // RENDERITZAR GRAFICAMENT LA GRAELLA
+        function renderUI() {
+            const container = document.getElementById('catalog-container');
+            if (catalog.length === 0) {
+                container.innerHTML = `<div class="empty-state">No hi ha cap videojoc en la memòria. Afegeix-ne un!</div>`;
+                return;
+            }
+
+            let html = '';
+            catalog.forEach(joc => {
+                let statusClass = `status-${joc.estat.toLowerCase()}`;
+                let platsHtml = joc.plataformes.map(p => `<span class="platform-tag">${p}</span>`).join('');
+
+                html += `
+                <div class="game-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="game-title">${joc.titol}</h3>
+                            <span class="game-year">${joc.any}</span>
+                        </div>
+                        <button class="btn-delete" title="Donar de baixa (Eliminar node)" onclick="donarBaixa('${joc.id}')">🗑️</button>
+                    </div>
+                    
+                    <div class="info-grid">
+                        <div class="info-row"><div class="info-label"><span>🆔</span> ID</div><div class="info-value" style="font-family: monospace;">${joc.id}</div></div>
+                        <div class="info-row"><div class="info-label"><span>🏭</span> Estudi</div><div class="info-value">${joc.desenvolupador}</div></div>
+                        <div class="info-row"><div class="info-label"><span>💶</span> Preu</div><div class="info-value price-text">${joc.preu.toFixed(2)} €</div></div>
+                        <div class="info-row"><div class="info-label"><span>📦</span> Estat</div><div class="info-value"><span class="badge ${statusClass}" onclick="openModalEstat('${joc.id}', '${joc.estat}')">${joc.estat}</span></div></div>
+                        <div class="info-row" style="flex-direction: column; gap: 8px;">
+                            <div class="info-label"><span>🕹️</span> Plataformes</div>
+                            <div class="platforms-container">${platsHtml}</div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="btn-action" onclick="openModalPreu('${joc.id}', ${joc.preu})">✏️ Act. Preu</button>
+                        <button class="btn-action" onclick="openModalPlataforma('${joc.id}')">➕ Afegir Plat.</button>
+                    </div>
+                </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // CONTROLADORS DE MODALS
+        const overlay = document.getElementById('overlay');
+        function closeModals() {
+            overlay.classList.remove('active');
+            document.querySelectorAll('.modal-content').forEach(m => m.style.display = 'none');
+        }
+
+        function openModal(modalId) {
+            closeModals();
+            document.getElementById(modalId).style.display = 'block';
+            overlay.classList.add('active');
+        }
+
+        function openModalPreu(id, preuActual) {
+            document.getElementById('edit-preu-id').value = id;
+            document.getElementById('nou-preu-val').value = preuActual;
+            openModal('modalPreu');
+            setTimeout(() => document.getElementById('nou-preu-val').focus(), 100);
+        }
+
+        function openModalPlataforma(id) {
+            document.getElementById('add-plat-id').value = id;
+            document.getElementById('nova-plat-val').value = '';
+            openModal('modalPlataforma');
+            setTimeout(() => document.getElementById('nova-plat-val').focus(), 100);
+        }
+
+        function openModalEstat(id, estatActual) {
+            document.getElementById('edit-estat-id').value = id;
+            document.getElementById('nou-estat-val').value = estatActual;
+            openModal('modalEstat');
+        }
+
+        // FUNCIONS CRUD EN MEMÒRIA (Simulen el DAO)
+        function submitAlta() {
+            const id = document.getElementById('alta-id').value.trim();
+            if (catalog.find(v => v.id === id)) {
+                alert('Aquest ID ja existeix!'); return;
+            }
+            
+            const nouJoc = {
+                id: id,
+                titol: document.getElementById('alta-titol').value.trim(),
+                desenvolupador: document.getElementById('alta-estudi').value.trim(),
+                any: parseInt(document.getElementById('alta-any').value),
+                preu: parseFloat(document.getElementById('alta-preu').value),
+                estat: document.getElementById('alta-estat').value,
+                plataformes: [document.getElementById('alta-plataforma').value.trim()]
+            };
+            
+            catalog.push(nouJoc);
+            document.getElementById('formAlta').reset();
+            closeModals();
+            renderUI();
+        }
+
+        function submitPreu() {
+            const id = document.getElementById('edit-preu-id').value;
+            const preu = parseFloat(document.getElementById('nou-preu-val').value);
+            const joc = catalog.find(v => v.id === id);
+            if (joc) { joc.preu = preu; }
+            closeModals(); renderUI();
+        }
+
+        function submitPlataforma() {
+            const id = document.getElementById('add-plat-id').value;
+            const novaplat = document.getElementById('nova-plat-val').value.trim();
+            const joc = catalog.find(v => v.id === id);
+            if (joc && novaplat !== '') { 
+                if(!joc.plataformes.includes(novaplat)) {
+                    joc.plataformes.push(novaplat); 
+                }
+            }
+            closeModals(); renderUI();
+        }
+
+        function submitEstat() {
+            const id = document.getElementById('edit-estat-id').value;
+            const nouEstat = document.getElementById('nou-estat-val').value;
+            const joc = catalog.find(v => v.id === id);
+            if (joc) { joc.estat = nouEstat; }
+            closeModals(); renderUI();
+        }
+
+        function donarBaixa(id) {
+            if (confirm("Estàs segur que vols eliminar aquest registre sencer (donar de baixa)?")) {
+                catalog = catalog.filter(v => v.id !== id);
+                renderUI();
+            }
+        }
+
+        // Tancar clicant fora del modal
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModals();
+        });
+
+        // INIT Càrrega
+        document.addEventListener('DOMContentLoaded', renderUI);
+    </script>
+</body>
+</html>

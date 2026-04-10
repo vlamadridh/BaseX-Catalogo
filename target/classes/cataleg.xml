@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cataleg>
+    <joc id="v01" estat="disponible">
+        <titol>The Legend of Zelda: Breath of the Wild</titol>
+        <desenvolupador>Nintendo</desenvolupador>
+        <preu>59.99</preu>
+        <plataformes>
+            <plataforma>Nintendo Switch</plataforma>
+            <plataforma>Wii U</plataforma>
+        </plataformes>
+        <any_llancament>2017</any_llancament>
+    </joc>
+    <joc id="v02" estat="esgotat">
+        <titol>God of War</titol>
+        <desenvolupador>Santa Monica Studio</desenvolupador>
+        <preu>49.99</preu>
+        <plataformes>
+            <plataforma>PlayStation 4</plataforma>
+            <plataforma>PC</plataforma>
+        </plataformes>
+        <any_llancament>2018</any_llancament>
+    </joc>
+    <joc id="v03" estat="disponible">
+        <titol>Cyberpunk 2077</titol>
+        <desenvolupador>CD Projekt Red</desenvolupador>
+        <preu>29.99</preu>
+        <plataformes>
+            <plataforma>PC</plataforma>
+            <plataforma>PlayStation 5</plataforma>
+            <plataforma>Xbox Series X</plataforma>
+        </plataformes>
+        <any_llancament>2020</any_llancament>
+    </joc>
+</cataleg>
